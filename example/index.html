@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>jquery-mapsvgmarker — Demo</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <link rel="stylesheet" href="../src/jquery-mapsvgmarker.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f9fa; padding: 24px; color: #333; }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    p.subtitle { color: #777; margin-bottom: 20px; font-size: 14px; }
+    #map { max-width: 800px; border: 1px solid #ddd; border-radius: 6px; }
+    .actions { margin-top: 16px; display: flex; gap: 10px; }
+    .actions button { padding: 8px 18px; border: 1px solid #ccc; border-radius: 4px; background: #fff; font-size: 14px; cursor: pointer; }
+    .actions button:hover { background: #f0f0f0; }
+    .info { margin-top: 16px; font-size: 13px; color: #888; }
+    .info code { background: #eee; padding: 2px 5px; border-radius: 3px; }
+    #debug { margin-top: 16px; max-width: 800px; max-height: 300px; overflow: auto; background: #1e1e1e; color: #d4d4d4; font-family: 'Courier New', monospace; font-size: 13px; padding: 12px; border-radius: 6px; white-space: pre-wrap; display: none; }
+  </style>
+</head>
+<body>
+
+  <h1>jquery-mapsvgmarker Demo</h1>
+  <p class="subtitle">Click on the floor plan to add markers. Drag markers to reposition. Scroll to zoom, drag empty area to pan.</p>
+
+  <div id="map"></div>
+
+  <div class="actions">
+    <button id="btn-load">Load sample markers</button>
+    <button id="btn-save">Save (show output)</button>
+    <button id="btn-clear">Clear all</button>
+  </div>
+
+  <div id="debug"></div>
+
+  <p class="info">
+    Open the console and try:
+    <code>$('#map').mapSvgMarker('getMarkers')</code>
+  </p>
+
+  <script src="../src/jquery-mapsvgmarker.js"></script>
+  <script>
+    // Sample marker data with optional per-marker shape/size/color overrides
+    var sampleMarkers = [
+      { x: 200, y: 150, data: { name: 'Reception',    category: 'Office',   notes: 'Main entrance desk' } },
+      { x: 450, y: 100, data: { name: 'Board Room',   category: 'Meeting',  notes: 'Capacity: 20' }, color: '#2ecc71', shape: 'square', size: 20 },
+      { x: 350, y: 300, data: { name: 'Break Room',   category: 'Kitchen',  notes: 'Coffee & snacks' }, color: '#f39c12', shape: 'circle', size: 18 },
+      { x: 600, y: 250, data: { name: 'Server Room',  category: 'Office',   notes: 'Restricted access' }, color: '#9b59b6' },
+      { x: 150, y: 350, data: { name: 'Restroom A',   category: 'Restroom', notes: 'Ground floor' }, shape: 'square' }
+    ];
+
+    // Init plugin
+    $('#map').mapSvgMarker({
+      imageSrc: 'floorplan.png',
+      defaultMarker: {
+        shape: 'pin',
+        size: 28,
+        color: '#e74c3c'
+      },
+      fields: [
+        { key: 'name',     label: 'Name',     type: 'text' },
+        { key: 'category', label: 'Category', type: 'select', options: ['Office', 'Meeting', 'Kitchen', 'Restroom'] },
+        { key: 'notes',    label: 'Notes',    type: 'textarea' }
+      ],
+      filterKey: 'category',
+      onSave: function(markers) {
+        console.log('Markers saved:', markers.length);
+      },
+      onDelete: function(id) {
+        console.log('Marker deleted:', id);
+      }
+    });
+
+    // Load sample markers
+    $('#btn-load').on('click', function() {
+      $('#map').mapSvgMarker('loadMarkers', sampleMarkers);
+      $('#debug').text('Loaded ' + sampleMarkers.length + ' sample markers.').show();
+    });
+
+    // Save / show output
+    $('#btn-save').on('click', function() {
+      var markers = $('#map').mapSvgMarker('getMarkers');
+      $('#debug').text(JSON.stringify(markers, null, 2)).show();
+    });
+
+    // Clear all
+    $('#btn-clear').on('click', function() {
+      $('#map').mapSvgMarker('loadMarkers', []);
+      $('#debug').text('All markers cleared.').show();
+    });
+  </script>
+
+</body>
+</html>
